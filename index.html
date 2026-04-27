@@ -1176,48 +1176,62 @@ async function generateFromUrl() {
   const cta = buildCtaLine(ctaKw, profile);
 
   const lower = url.toLowerCase();
-  let platform = 'web page';
+  let platform = 'article or web page';
   if (lower.includes('instagram.com')) platform = 'Instagram Reel or post';
   else if (lower.includes('reddit.com') || lower.includes('redd.it')) platform = 'Reddit post or thread';
   else if (lower.includes('twitter.com') || lower.includes('x.com')) platform = 'X / Twitter post or thread';
 
+  // Extract readable slug from URL for topic hint
+  const urlSlug = decodeURIComponent(url)
+    .split(/[/?#]/).filter(s => s.length > 4 && !s.includes('www') && !s.includes('http'))
+    .join(' ')
+    .replace(/[-_]/g, ' ')
+    .replace(/\.(html?|php|aspx?)$/i, '')
+    .trim();
+
   const btn = document.getElementById('url-gen-btn');
-  btn.innerHTML = '<span class="spinner"></span>Fetching & writing…';
+  btn.innerHTML = '<span class="spinner"></span>Analysing & writing…';
   btn.disabled = true;
-  setUrlStatus('Fetching content from URL…', 'loading');
+  setUrlStatus('Analysing URL and generating script…', 'loading');
   showGenerating();
 
   const prompt = `You are a script writer for Indian credit card and personal finance Instagram Reels.
 
 ${samplesBlock}
 
-TASK: The user has shared a URL from a ${platform}. The URL is: ${url}
+TASK: The user has shared this URL from a ${platform}:
+${url}
 
-Since you cannot browse the web, do the following:
-1. If this appears to be a financial news/credit card URL, use your knowledge about that topic and domain to infer the likely content and claims from the URL slug, domain, and any recognisable terms.
-2. Extract the core topic, key claims, and any data points you can infer.
-3. Write a full Instagram Reel script based on the topic from this URL, in the user's voice.
+URL text clues: "${urlSlug}"
 
-${angle ? 'ANGLE: ' + angle.replace(/_/g,' ') : 'ANGLE: Auto-detect the best angle from the content.'}
+STEP 1 — Decode the topic:
+Read the URL carefully. Extract the subject from the domain name, path, slug, and any readable words. For Indian finance content, common topics include: credit card changes, reward program updates, loyalty partnerships, card launches, devaluations, lounge access changes, spend criteria changes, transfer partner updates, miles and points value.
+
+STEP 2 — Use your knowledge:
+Based on the URL topic, use your knowledge of Indian credit cards, banking, and loyalty programs to fill in accurate, specific details — rates, rupee amounts, card names, program rules, before/after comparisons.
+
+STEP 3 — Write the reel script:
+Write a complete Instagram Reel script about this topic in the user's exact voice.
+
+${angle ? 'ANGLE: ' + angle.replace(/_/g,' ') : 'ANGLE: Pick the best angle based on the topic.'}
 ${extra ? 'ADDITIONAL FOCUS: ' + extra : ''}
 DURATION TARGET: ${dur} spoken at natural pace
-
 OPENER STYLE: ${opener}
 TONE: ${tone}
 CTA: ${cta}
 
-If you cannot infer the topic from the URL, write a note at the very start (one line only, in brackets) saying what you assumed, then proceed with the script.
+Start your response with one line in brackets like: [Topic: HDFC Regalia Gold lounge access change]
+Then write the full script below it.
 
-STRICT RULES:
-- Output the spoken words in plain paragraphs
-- No section headers like [HOOK] or [CTA]
-- No on-screen text notes or footnotes
-- No Hindi — English only
-- Use specific numbers, rupee amounts (₹), percentages
-- Name cards and programs directly
+STRICT RULES FOR THE SCRIPT:
+- Plain spoken paragraphs only — no [HOOK], [CTA], or any headers
+- No on-screen text suggestions, no footnotes
+- English only — no Hindi
+- Use specific numbers, ₹ amounts, percentages
+- Name cards directly — never "another card"
 - Acknowledge the catch before the positive
-- Natural spoken transitions
-- No "Hey guys", no filler openers`;
+- Natural spoken transitions: But, Now, So, However, Even if
+- No "Hey guys", no filler openers, no sign-off`;
 
   try {
     const res = await fetch('https://api.anthropic.com/v1/messages', {
@@ -1226,18 +1240,31 @@ STRICT RULES:
       body: JSON.stringify({
         model: 'claude-sonnet-4-20250514',
         max_tokens: 1200,
-        tools: [{ type: 'web_search_20250305', name: 'web_search' }],
         messages: [{ role: 'user', content: prompt }]
       })
     });
     const d = await res.json();
-    const scriptText = d.content?.find(b => b.type === 'text')?.text || 'Could not generate. Try again.';
-    const topicGuess = url.split('/').filter(Boolean).slice(-2).join(' → ').replace(/-/g,' ') || url;
-    setUrlStatus('Script generated from ' + platform, 'success');
-    showOutput(scriptText, topicGuess, angle || 'auto-detected');
+
+    if (d.error) {
+      throw new Error(d.error.message || 'API error');
+    }
+
+    let fullText = d.content?.find(b => b.type === 'text')?.text || '';
+    if (!fullText) throw new Error('No content returned');
+
+    // Extract the topic line and the script separately
+    const lines = fullText.split('\n');
+    const topicLine = lines.find(l => l.trim().startsWith('[Topic:') || l.trim().startsWith('['));
+    const topicGuess = topicLine
+      ? topicLine.replace(/[\[\]]/g, '').replace(/^Topic:\s*/i, '').trim()
+      : (urlSlug.slice(0, 80) || url);
+    const scriptText = lines.filter(l => !l.trim().startsWith('[')).join('\n').trim();
+
+    setUrlStatus('Script generated from ' + platform + ' ✓', 'success');
+    showOutput(scriptText || fullText, topicGuess, angle || 'auto-detected');
   } catch(e) {
     showOutputError();
-    setUrlStatus('Failed to generate. Check your URL and connection.', 'error');
+    setUrlStatus('Failed: ' + (e.message || 'Check your connection and try again.'), 'error');
     showToast('Generation failed.');
   }
 
