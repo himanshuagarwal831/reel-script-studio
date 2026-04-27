@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reel Script Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #0f0e0d;
+    --ink-2: #3a3834;
+    --ink-3: #7a7670;
+    --surface: #faf9f7;
+    --surface-2: #f2f0ec;
+    --surface-3: #e8e5df;
+    --accent: #c94f1e;
+    --accent-light: #fdf0eb;
+    --accent-mid: #e8784a;
+    --border: rgba(15,14,13,0.1);
+    --border-mid: rgba(15,14,13,0.18);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --serif: 'Instrument Serif', serif;
+    --sans: 'DM Sans', sans-serif;
+  }
+
+  html { font-size: 16px; }
+  body {
+    font-family: var(--sans);
+    background: var(--surface);
+    color: var(--ink);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* ── Layout ── */
+  .app { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 260px; flex-shrink: 0;
+    background: var(--surface-2);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    position: sticky; top: 0; height: 100vh;
+    overflow-y: auto;
+  }
+
+  .sidebar-logo {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo-mark {
+    font-family: var(--serif);
+    font-size: 20px;
+    color: var(--ink);
+    letter-spacing: -0.3px;
+  }
+  .logo-mark span { color: var(--accent); font-style: italic; }
+  .logo-sub { font-size: 11px; color: var(--ink-3); margin-top: 2px; letter-spacing: 0.04em; text-transform: uppercase; }
+
+  .sidebar-nav { padding: 16px 12px; flex: 1; }
+  .nav-label { font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); padding: 0 12px; margin-bottom: 6px; margin-top: 12px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px; border-radius: var(--radius-sm);
+    font-size: 14px; color: var(--ink-2);
+    cursor: pointer; transition: all 0.15s;
+    border: none; background: none; width: 100%; text-align: left;
+  }
+  .nav-item:hover { background: var(--surface-3); color: var(--ink); }
+  .nav-item.active { background: var(--ink); color: #fff; }
+  .nav-item .icon { width: 16px; height: 16px; opacity: 0.7; flex-shrink: 0; }
+  .nav-item.active .icon { opacity: 1; }
+
+  .sidebar-footer {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+    font-size: 12px; color: var(--ink-3);
+  }
+  .profile-pill {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px; border-radius: var(--radius-sm);
+    background: var(--surface-3); cursor: pointer;
+  }
+  .avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--accent); display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 500; color: #fff; flex-shrink: 0;
+  }
+  .profile-name { font-size: 13px; font-weight: 500; color: var(--ink); }
+  .profile-handle { font-size: 11px; color: var(--ink-3); }
+
+  /* ── Main ── */
+  .main { flex: 1; overflow-y: auto; }
+
+  /* ── Page sections ── */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── Onboarding ── */
+  .onboard-wrap {
+    max-width: 680px; margin: 0 auto;
+    padding: 60px 32px 80px;
+  }
+  .step-bar {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 48px;
+  }
+  .step-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--surface-3); transition: all 0.3s;
+  }
+  .step-dot.done { background: var(--accent); }
+  .step-dot.active { background: var(--accent); width: 24px; border-radius: 4px; }
+  .step-line { flex: 1; height: 1px; background: var(--border); }
+
+  .onboard-tag {
+    display: inline-block;
+    font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--accent); font-weight: 500;
+    margin-bottom: 12px;
+  }
+  .onboard-title {
+    font-family: var(--serif);
+    font-size: 36px; line-height: 1.2;
+    color: var(--ink); margin-bottom: 10px;
+  }
+  .onboard-title em { font-style: italic; color: var(--accent); }
+  .onboard-sub {
+    font-size: 15px; color: var(--ink-3); margin-bottom: 40px;
+    max-width: 480px; line-height: 1.7;
+  }
+
+  .field { margin-bottom: 24px; }
+  .field label {
+    display: block; font-size: 13px; font-weight: 500;
+    color: var(--ink-2); margin-bottom: 8px;
+  }
+  .field .hint { font-size: 12px; color: var(--ink-3); margin-top: 5px; }
+  textarea.script-input {
+    width: 100%; padding: 14px 16px;
+    font-family: var(--sans); font-size: 14px; line-height: 1.7;
+    color: var(--ink); background: #fff;
+    border: 1px solid var(--border-mid);
+    border-radius: var(--radius); resize: vertical;
+    outline: none; transition: border-color 0.15s;
+  }
+  textarea.script-input:focus { border-color: var(--accent); }
+
+  .personality-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .p-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px 18px;
+    background: #fff; cursor: pointer; transition: all 0.15s;
+  }
+  .p-card:hover { border-color: var(--accent-mid); }
+  .p-card.selected { border-color: var(--accent); background: var(--accent-light); }
+  .p-card-title { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+  .p-card-desc { font-size: 12px; color: var(--ink-3); line-height: 1.5; }
+
+  .pill-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill {
+    padding: 7px 16px; border-radius: 20px; font-size: 13px;
+    border: 1px solid var(--border-mid); background: #fff;
+    cursor: pointer; transition: all 0.15s; color: var(--ink-2);
+  }
+  .pill:hover { border-color: var(--accent-mid); }
+  .pill.selected { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .input-field {
+    width: 100%; padding: 12px 14px;
+    font-family: var(--sans); font-size: 14px;
+    color: var(--ink); background: #fff;
+    border: 1px solid var(--border-mid);
+    border-radius: var(--radius-sm); outline: none;
+    transition: border-color 0.15s;
+  }
+  .input-field:focus { border-color: var(--accent); }
+
+  .btn-primary {
+    padding: 13px 28px; font-family: var(--sans); font-size: 15px; font-weight: 500;
+    background: var(--accent); color: #fff; border: none;
+    border-radius: var(--radius-sm); cursor: pointer;
+    transition: all 0.18s; letter-spacing: -0.1px;
+  }
+  .btn-primary:hover { background: #b0421a; transform: translateY(-1px); }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  .btn-ghost {
+    padding: 12px 24px; font-family: var(--sans); font-size: 14px;
+    background: transparent; color: var(--ink-3); border: 1px solid var(--border-mid);
+    border-radius: var(--radius-sm); cursor: pointer; transition: all 0.15s;
+  }
+  .btn-ghost:hover { color: var(--ink); border-color: var(--border-mid); background: var(--surface-2); }
+
+  .btn-row { display: flex; gap: 12px; align-items: center; margin-top: 32px; }
+
+  /* ── Skip / notice banner ── */
+  .skip-notice {
+    background: var(--accent-light); border: 1px solid rgba(201,79,30,0.2);
+    border-radius: var(--radius-sm); padding: 12px 16px;
+    font-size: 13px; color: var(--ink-2); line-height: 1.6;
+    margin-bottom: 20px; display: none;
+  }
+  .skip-notice strong { color: var(--accent); }
+
+  /* ── Input mode tabs ── */
+  .mode-tabs {
+    display: flex; gap: 0; margin-bottom: 28px;
+    background: var(--surface-2); border-radius: var(--radius-sm);
+    padding: 4px; border: 1px solid var(--border);
+  }
+  .mode-tab {
+    flex: 1; padding: 9px 14px; font-family: var(--sans); font-size: 13px; font-weight: 500;
+    color: var(--ink-3); background: transparent; border: none; border-radius: 6px;
+    cursor: pointer; transition: all 0.18s; text-align: center;
+  }
+  .mode-tab.active { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
+  .mode-panel { display: none; }
+  .mode-panel.active { display: block; }
+
+  /* URL import UI */
+  .url-input-wrap { position: relative; margin-bottom: 20px; }
+  .url-platform-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 500;
+    margin-bottom: 8px; transition: all 0.2s;
+  }
+  .url-platform-badge.instagram { background: #fce4ec; color: #c2185b; }
+  .url-platform-badge.reddit { background: #fbe9e7; color: #bf360c; }
+  .url-platform-badge.twitter { background: #e3f2fd; color: #1565c0; }
+  .url-platform-badge.unknown { background: var(--surface-2); color: var(--ink-3); }
+  .url-platform-badge svg { width: 12px; height: 12px; }
+
+  .url-field-wrap { display: flex; gap: 10px; align-items: flex-start; }
+  .url-field-wrap .input-field { flex: 1; }
+
+  .url-options { margin-top: 16px; }
+  .url-option-row { display: flex; gap: 12px; margin-bottom: 12px; }
+
+  .url-status {
+    font-size: 12px; padding: 8px 12px; border-radius: var(--radius-sm);
+    background: var(--surface-2); color: var(--ink-3);
+    display: none; margin-top: 8px; line-height: 1.5;
+  }
+  .url-status.visible { display: block; }
+  .url-status.loading { color: var(--accent); }
+  .url-status.success { color: #2e7d32; background: #e8f5e9; }
+  .url-status.error { color: #c62828; background: #ffebee; }
+
+  /* ── Generate page ── */
+  .gen-wrap { display: grid; grid-template-columns: 1fr 420px; gap: 0; min-height: calc(100vh - 0px); }
+
+  .gen-form-col {
+    padding: 40px 36px; border-right: 1px solid var(--border);
+  }
+  .gen-output-col {
+    padding: 40px 32px;
+    background: var(--surface-2);
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  }
+
+  .col-title {
+    font-family: var(--serif); font-size: 22px; color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .col-sub { font-size: 13px; color: var(--ink-3); margin-bottom: 28px; }
+
+  .gen-section { margin-bottom: 24px; }
+  .gen-section label {
+    display: block; font-size: 12px; font-weight: 500;
+    color: var(--ink-3); margin-bottom: 8px; letter-spacing: 0.03em; text-transform: uppercase;
+  }
+
+  .angle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .angle-card {
+    padding: 10px 14px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border); background: #fff;
+    font-size: 13px; color: var(--ink-2); cursor: pointer;
+    transition: all 0.15s; text-align: center;
+  }
+  .angle-card:hover { border-color: var(--accent-mid); }
+  .angle-card.selected { border-color: var(--accent); background: var(--accent-light); color: var(--accent); font-weight: 500; }
+
+  .dur-row { display: flex; gap: 8px; }
+  .dur-btn {
+    padding: 8px 18px; border-radius: 20px; font-size: 13px;
+    border: 1px solid var(--border); background: #fff;
+    cursor: pointer; color: var(--ink-2); transition: all 0.15s;
+  }
+  .dur-btn.selected { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .gen-btn-row { display: flex; gap: 10px; margin-top: 8px; }
+
+  /* Output panel */
+  .output-empty {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 360px; text-align: center; color: var(--ink-3);
+  }
+  .empty-icon {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: var(--surface-3); display: flex; align-items: center; justify-content: center;
+    margin-bottom: 16px; font-size: 20px;
+  }
+  .empty-title { font-size: 15px; font-weight: 500; color: var(--ink-2); margin-bottom: 6px; }
+  .empty-sub { font-size: 13px; line-height: 1.6; max-width: 240px; }
+
+  .output-script {
+    display: none;
+  }
+  .output-script.visible { display: block; }
+
+  .output-meta {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    margin-bottom: 20px; gap: 12px;
+  }
+  .output-topic { font-family: var(--serif); font-size: 18px; color: var(--ink); }
+  .output-angle-badge {
+    font-size: 11px; padding: 4px 10px; border-radius: 20px;
+    background: var(--accent-light); color: var(--accent);
+    font-weight: 500; white-space: nowrap; margin-top: 4px;
+  }
+
+  .script-body {
+    font-size: 14px; line-height: 1.9; color: var(--ink-2);
+    background: #fff; border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px 22px;
+    margin-bottom: 16px; white-space: pre-wrap;
+    min-height: 200px;
+  }
+
+  .output-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .action-btn {
+    padding: 8px 16px; font-family: var(--sans); font-size: 13px;
+    border-radius: var(--radius-sm); cursor: pointer; transition: all 0.15s;
+    border: 1px solid var(--border-mid); background: #fff; color: var(--ink-2);
+  }
+  .action-btn:hover { background: var(--surface-2); color: var(--ink); }
+  .action-btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .action-btn.primary:hover { background: var(--ink-2); }
+
+  /* ── Library page ── */
+  .lib-wrap { padding: 40px 40px; max-width: 900px; }
+  .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px; }
+  .page-title { font-family: var(--serif); font-size: 28px; }
+  .page-title span { font-style: italic; color: var(--accent); }
+
+  .lib-filters { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+  .filter-btn {
+    padding: 7px 16px; border-radius: 20px; font-size: 13px;
+    border: 1px solid var(--border); background: #fff;
+    cursor: pointer; color: var(--ink-3); transition: all 0.15s;
+  }
+  .filter-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .scripts-grid { display: grid; gap: 16px; }
+  .script-card {
+    background: #fff; border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px 22px;
+    cursor: pointer; transition: all 0.2s; position: relative;
+  }
+  .script-card:hover { border-color: var(--accent-mid); transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+  .card-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 10px; }
+  .card-topic { font-family: var(--serif); font-size: 17px; color: var(--ink); }
+  .card-badge {
+    font-size: 11px; padding: 3px 10px; border-radius: 20px;
+    background: var(--surface-2); color: var(--ink-3);
+  }
+  .card-preview { font-size: 13px; color: var(--ink-3); line-height: 1.6; margin-bottom: 14px; }
+  .card-meta { display: flex; gap: 12px; font-size: 11px; color: var(--ink-3); }
+  .card-meta span { display: flex; align-items: center; gap: 4px; }
+
+  .empty-lib {
+    text-align: center; padding: 80px 40px; color: var(--ink-3);
+  }
+  .empty-lib-title { font-family: var(--serif); font-size: 22px; color: var(--ink-2); margin-bottom: 8px; }
+
+  /* ── Loading spinner ── */
+  .spinner {
+    display: inline-block; width: 18px; height: 18px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff; border-radius: 50%;
+    animation: spin 0.8s linear infinite; vertical-align: middle; margin-right: 8px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Modal ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; z-index: 100;
+    background: rgba(15,14,13,0.55); align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: 16px; padding: 32px;
+    max-width: 640px; width: 92%; max-height: 80vh; overflow-y: auto;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.18);
+  }
+  .modal-title { font-family: var(--serif); font-size: 22px; margin-bottom: 6px; }
+  .modal-sub { font-size: 13px; color: var(--ink-3); margin-bottom: 24px; }
+  .modal-script { font-size: 14px; line-height: 1.9; color: var(--ink-2); white-space: pre-wrap; margin-bottom: 24px; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+  /* ── Responsive ── */
+  @media (max-width: 900px) {
+    .gen-wrap { grid-template-columns: 1fr; }
+    .gen-output-col { position: static; height: auto; border-top: 1px solid var(--border); }
+    .sidebar { display: none; }
+  }
+  @media (max-width: 600px) {
+    .personality-grid { grid-template-columns: 1fr; }
+    .angle-grid { grid-template-columns: 1fr; }
+    .onboard-wrap { padding: 32px 20px 60px; }
+    .lib-wrap { padding: 24px 20px; }
+  }
+
+  /* ── Animations ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-up { animation: fadeUp 0.4s ease both; }
+  .fade-up-2 { animation: fadeUp 0.4s 0.08s ease both; }
+  .fade-up-3 { animation: fadeUp 0.4s 0.16s ease both; }
+
+  /* toast */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px; z-index: 200;
+    background: var(--ink); color: #fff; padding: 12px 20px;
+    border-radius: var(--radius-sm); font-size: 14px;
+    transform: translateY(60px); opacity: 0; transition: all 0.25s;
+    pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* Generating animation */
+  .typing-dots span {
+    display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent); margin: 0 2px;
+    animation: bounce 1.2s infinite;
+  }
+  .typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-6px); }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">Reel<span>Script</span></div>
+      <div class="logo-sub">@allthingscreditcard</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-label">Create</div>
+      <button class="nav-item active" onclick="showPage('generate')" id="nav-generate">
+        <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8h10M8 3v10"/></svg>
+        New Script
+      </button>
+      <div class="nav-label">Library</div>
+      <button class="nav-item" onclick="showPage('library')" id="nav-library">
+        <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="5" height="6" rx="1"/><rect x="9" y="2" width="5" height="4" rx="1"/><rect x="2" y="10" width="5" height="4" rx="1"/><rect x="9" y="8" width="5" height="6" rx="1"/></svg>
+        All Scripts
+      </button>
+      <div class="nav-label">Settings</div>
+      <button class="nav-item" onclick="showPage('profile')" id="nav-profile">
+        <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="5" r="3"/><path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg>
+        My Profile
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="profile-pill">
+        <div class="avatar">H</div>
+        <div>
+          <div class="profile-name">Himanshu</div>
+          <div class="profile-handle">@allthingscreditcard</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- ── ONBOARDING ── -->
+    <div class="page active" id="page-onboard">
+      <div class="onboard-wrap">
+        <div class="step-bar" id="step-bar">
+          <div class="step-dot active" id="dot-0"></div>
+          <div class="step-line"></div>
+          <div class="step-dot" id="dot-1"></div>
+          <div class="step-line"></div>
+          <div class="step-dot" id="dot-2"></div>
+          <div class="step-line"></div>
+          <div class="step-dot" id="dot-3"></div>
+        </div>
+
+        <!-- Step 0: Welcome -->
+        <div id="step-0" class="fade-up">
+          <div class="onboard-tag">One-time setup · 3 minutes</div>
+          <h1 class="onboard-title">Your personal<br><em>script engine</em></h1>
+          <p class="onboard-sub">Paste 3 of your real scripts so the AI learns how you write — your tone, your transitions, your numbers style. Then answer a few quick questions. After that, generate any reel in seconds.</p>
+          <div class="btn-row">
+            <button class="btn-primary" onclick="nextStep(1)">Let's start →</button>
+          </div>
+        </div>
+
+        <!-- Step 1: Sample Scripts -->
+        <div id="step-1" style="display:none;">
+          <div class="onboard-tag">Step 1 of 3 — Your writing style</div>
+          <h1 class="onboard-title">Paste up to 3 of your<br><em>real scripts</em></h1>
+          <p class="onboard-sub">These train the AI on your exact style — sentence rhythm, word choices, how you handle numbers and comparisons. Don't have them handy? You can skip and add them later from your profile.</p>
+
+          <div class="skip-notice" id="skip-notice">
+            <strong>Skipping is fine</strong> — the AI will still write good scripts using your personality settings. You can add sample scripts anytime from My Profile → Edit style samples.
+          </div>
+
+          <div class="field">
+            <label>Script 1 <span style="font-weight:400;color:var(--ink-3);">— optional</span></label>
+            <textarea class="script-input" id="sample1" rows="5" placeholder="Paste your first script here…"></textarea>
+          </div>
+          <div class="field">
+            <label>Script 2 <span style="font-weight:400;color:var(--ink-3);">— optional</span></label>
+            <textarea class="script-input" id="sample2" rows="5" placeholder="Paste your second script here…"></textarea>
+          </div>
+          <div class="field">
+            <label>Script 3 <span style="font-weight:400;color:var(--ink-3);">— optional</span></label>
+            <textarea class="script-input" id="sample3" rows="5" placeholder="Paste your third script here…"></textarea>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn-ghost" onclick="nextStep(0)">← Back</button>
+            <button class="btn-primary" onclick="saveScripts()">Continue →</button>
+            <button class="btn-ghost" onclick="skipScripts()" style="margin-left:auto;font-size:13px;padding:10px 18px;">Skip for now</button>
+          </div>
+        </div>
+
+        <!-- Step 2: Personality -->
+        <div id="step-2" style="display:none;">
+          <div class="onboard-tag">Step 2 of 3 — Your creator profile</div>
+          <h1 class="onboard-title">Tell us how you<br><em>like to communicate</em></h1>
+          <p class="onboard-sub">This shapes every script the AI writes for you — permanently. You won't be asked again.</p>
+
+          <div class="field">
+            <label>What's your primary content niche?</label>
+            <div class="pill-row" id="niche-pills">
+              <span class="pill selected" data-val="credit_cards_miles">Credit cards & miles</span>
+              <span class="pill" data-val="personal_finance">Personal finance</span>
+              <span class="pill" data-val="travel_hacks">Travel hacking</span>
+              <span class="pill" data-val="investing">Investing & wealth</span>
+            </div>
+          </div>
+
+          <div class="field" style="margin-top:24px;">
+            <label>How do you open your reels?</label>
+            <div class="personality-grid">
+              <div class="p-card selected" data-group="opener" data-val="bold_statement" onclick="selectCard(this,'opener')">
+                <div class="p-card-title">Bold statement</div>
+                <div class="p-card-desc">Start with a counterintuitive or surprising claim — no warm-up</div>
+              </div>
+              <div class="p-card" data-group="opener" data-val="question" onclick="selectCard(this,'opener')">
+                <div class="p-card-title">Provocative question</div>
+                <div class="p-card-desc">Hook the viewer by challenging their assumption with a question</div>
+              </div>
+              <div class="p-card" data-group="opener" data-val="news_lead" onclick="selectCard(this,'opener')">
+                <div class="p-card-title">News lead</div>
+                <div class="p-card-desc">"From [date], this changes…" — anchored to a specific update</div>
+              </div>
+              <div class="p-card" data-group="opener" data-val="number_first" onclick="selectCard(this,'opener')">
+                <div class="p-card-title">Number first</div>
+                <div class="p-card-desc">Open with a striking data point or percentage immediately</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field" style="margin-top:24px;">
+            <label>Tone you prefer</label>
+            <div class="personality-grid">
+              <div class="p-card selected" data-group="tone" data-val="analytical_friend" onclick="selectCard(this,'tone')">
+                <div class="p-card-title">Analytical friend</div>
+                <div class="p-card-desc">Smart, specific, conversational — like a knowledgeable friend over coffee</div>
+              </div>
+              <div class="p-card" data-group="tone" data-val="straight_shooter" onclick="selectCard(this,'tone')">
+                <div class="p-card-title">Straight shooter</div>
+                <div class="p-card-desc">No softening, no hedging — direct recommendation, move on</div>
+              </div>
+              <div class="p-card" data-group="tone" data-val="educator" onclick="selectCard(this,'tone')">
+                <div class="p-card-title">Educator</div>
+                <div class="p-card-desc">Teach the concept clearly, then give the actionable angle</div>
+              </div>
+              <div class="p-card" data-group="tone" data-val="storyteller" onclick="selectCard(this,'tone')">
+                <div class="p-card-title">Storyteller</div>
+                <div class="p-card-desc">Frame everything as a narrative or relatable scenario first</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field" style="margin-top:24px;">
+            <label>How do you typically handle the CTA?</label>
+            <div class="pill-row" id="cta-pills">
+              <span class="pill selected" data-val="comment_keyword">Comment keyword</span>
+              <span class="pill" data-val="follow_cta">Follow for more</span>
+              <span class="pill" data-val="link_bio">Link in bio</span>
+              <span class="pill" data-val="no_cta">No CTA</span>
+            </div>
+          </div>
+
+          <div class="field" style="margin-top:24px;">
+            <label>Your Instagram handle (for CTA personalisation)</label>
+            <input type="text" class="input-field" id="ig-handle" placeholder="@allthingscreditcard" value="@allthingscreditcard" />
+          </div>
+
+          <div class="field" style="margin-top:16px;">
+            <label>Your default CTA keyword (if applicable)</label>
+            <input type="text" class="input-field" id="cta-keyword" placeholder="e.g. the card name, or a word like 'Miles'" />
+          </div>
+
+          <div class="btn-row">
+            <button class="btn-ghost" onclick="nextStep(1)">← Back</button>
+            <button class="btn-primary" onclick="savePersonality()">Almost done →</button>
+          </div>
+        </div>
+
+        <!-- Step 3: Done -->
+        <div id="step-3" style="display:none;" class="fade-up">
+          <div class="onboard-tag">Setup complete</div>
+          <h1 class="onboard-title">You're all set,<br><em>let's create</em></h1>
+          <p class="onboard-sub">Your style profile is saved. Every script from now on will sound like you — your rhythm, your numbers game, your tone. You'll never see these setup screens again.</p>
+          <div class="btn-row">
+            <button class="btn-primary" onclick="completeOnboarding()">Start generating →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── GENERATE PAGE ── -->
+    <div class="page" id="page-generate">
+      <div class="gen-wrap">
+        <!-- Form col -->
+        <div class="gen-form-col">
+          <h2 class="col-title">New script</h2>
+          <p class="col-sub">Fill in details manually, or drop in a URL to generate from existing content.</p>
+
+          <!-- Mode tabs -->
+          <div class="mode-tabs">
+            <button class="mode-tab active" id="tab-manual" onclick="switchMode('manual')">
+              ✏️ &nbsp;Manual
+            </button>
+            <button class="mode-tab" id="tab-url" onclick="switchMode('url')">
+              🔗 &nbsp;From URL
+            </button>
+          </div>
+
+          <!-- ── MANUAL MODE ── -->
+          <div class="mode-panel active" id="panel-manual">
+            <div class="gen-section">
+              <label>Topic / news angle *</label>
+              <input type="text" class="input-field" id="gen-topic" placeholder="e.g. HDFC Infinia fee waiver criteria changes from June 2025" />
+            </div>
+
+            <div class="gen-section">
+              <label>Card or program name</label>
+              <input type="text" class="input-field" id="gen-card" placeholder="e.g. HDFC Infinia" />
+            </div>
+
+            <div class="gen-section">
+              <label>Reel angle</label>
+              <div class="angle-grid" id="angle-grid">
+                <div class="angle-card selected" data-val="devaluation_or_upgrade" onclick="selectAngle(this)">Devaluation or upgrade?</div>
+                <div class="angle-card" data-val="hidden_gem" onclick="selectAngle(this)">Hidden gem</div>
+                <div class="angle-card" data-val="comparison" onclick="selectAngle(this)">Card comparison</div>
+                <div class="angle-card" data-val="how_to_maximise" onclick="selectAngle(this)">How to maximise</div>
+                <div class="angle-card" data-val="breaking_news" onclick="selectAngle(this)">Breaking news</div>
+                <div class="angle-card" data-val="miles_hack" onclick="selectAngle(this)">Miles / points hack</div>
+              </div>
+            </div>
+
+            <div class="gen-section">
+              <label>Key data points (paste raw numbers, rates, dates)</label>
+              <textarea class="script-input" id="gen-data" rows="4" placeholder="e.g. Spend ₹10L/year to waive ₹12,500 fee. Points rate unchanged at 3.3% on travel. Effective June 1."></textarea>
+            </div>
+
+            <div class="gen-section">
+              <label>Your conclusion / recommendation</label>
+              <input type="text" class="input-field" id="gen-rec" placeholder="e.g. Keep if you spend ₹10L anyway, else evaluate downgrade" />
+            </div>
+
+            <div class="gen-section">
+              <label>Duration target</label>
+              <div class="dur-row">
+                <div class="dur-btn selected" data-val="30-45s" onclick="selectDur(this)">30–45s</div>
+                <div class="dur-btn" data-val="45-60s" onclick="selectDur(this)">45–60s</div>
+                <div class="dur-btn" data-val="60-90s" onclick="selectDur(this)">60–90s</div>
+              </div>
+            </div>
+
+            <div class="gen-section">
+              <label>Override CTA keyword (optional)</label>
+              <input type="text" class="input-field" id="gen-cta-kw" placeholder="Leave blank to use your default" />
+            </div>
+
+            <div class="gen-btn-row">
+              <button class="btn-primary" id="gen-btn" onclick="generateScript()">Generate script</button>
+              <button class="btn-ghost" onclick="clearForm()">Clear</button>
+            </div>
+          </div>
+
+          <!-- ── URL MODE ── -->
+          <div class="mode-panel" id="panel-url">
+            <div class="gen-section">
+              <label>Paste a link</label>
+              <div style="margin-bottom:8px;" id="url-platform-wrap">
+                <span class="url-platform-badge unknown" id="url-badge">Paste a URL below</span>
+              </div>
+              <div class="url-field-wrap">
+                <input type="text" class="input-field" id="url-input"
+                  placeholder="instagram.com/reel/… or reddit.com/r/… or x.com/…"
+                  oninput="detectPlatform(this.value)" />
+              </div>
+              <div class="url-status" id="url-status"></div>
+              <div style="font-size:12px;color:var(--ink-3);margin-top:8px;line-height:1.6;">
+                Works with Instagram Reels, Reddit posts & threads, and X / Twitter posts. The AI extracts the topic, key claims, and data points — then rewrites it as your reel script.
+              </div>
+            </div>
+
+            <div class="url-options">
+              <div class="gen-section">
+                <label>Reel angle (optional — AI will auto-pick if blank)</label>
+                <div class="angle-grid" id="url-angle-grid">
+                  <div class="angle-card" data-val="" onclick="selectUrlAngle(this)" style="border-style:dashed;">Auto-detect</div>
+                  <div class="angle-card" data-val="devaluation_or_upgrade" onclick="selectUrlAngle(this)">Devaluation or upgrade?</div>
+                  <div class="angle-card" data-val="hidden_gem" onclick="selectUrlAngle(this)">Hidden gem</div>
+                  <div class="angle-card" data-val="comparison" onclick="selectUrlAngle(this)">Comparison</div>
+                  <div class="angle-card" data-val="breaking_news" onclick="selectUrlAngle(this)">Breaking news</div>
+                  <div class="angle-card" data-val="miles_hack" onclick="selectUrlAngle(this)">Miles hack</div>
+                </div>
+              </div>
+
+              <div class="gen-section">
+                <label>Duration target</label>
+                <div class="dur-row">
+                  <div class="dur-btn-url dur-btn selected" data-val="30-45s" onclick="selectDurUrl(this)">30–45s</div>
+                  <div class="dur-btn-url dur-btn" data-val="45-60s" onclick="selectDurUrl(this)">45–60s</div>
+                  <div class="dur-btn-url dur-btn" data-val="60-90s" onclick="selectDurUrl(this)">60–90s</div>
+                </div>
+              </div>
+
+              <div class="gen-section">
+                <label>Additional angle / notes (optional)</label>
+                <input type="text" class="input-field" id="url-extra" placeholder="e.g. focus on the impact for Regalia Gold holders specifically" />
+              </div>
+
+              <div class="gen-section">
+                <label>Override CTA keyword (optional)</label>
+                <input type="text" class="input-field" id="url-cta-kw" placeholder="Leave blank to use your default" />
+              </div>
+            </div>
+
+            <div class="gen-btn-row">
+              <button class="btn-primary" id="url-gen-btn" onclick="generateFromUrl()">Generate from URL</button>
+              <button class="btn-ghost" onclick="clearUrlForm()">Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Output col -->
+        <div class="gen-output-col">
+          <h2 class="col-title">Output</h2>
+          <p class="col-sub" id="output-sub">Your script will appear here</p>
+
+          <div class="output-empty" id="output-empty">
+            <div class="empty-icon">✦</div>
+            <div class="empty-title">Nothing yet</div>
+            <div class="empty-sub">Fill in the form and hit Generate to create your script</div>
+          </div>
+
+          <div class="typing-state" id="typing-state" style="display:none; text-align:center; padding: 60px 20px;">
+            <div class="typing-dots" style="margin-bottom:16px;"><span></span><span></span><span></span></div>
+            <div style="font-size:13px; color:var(--ink-3);">Writing in your voice…</div>
+          </div>
+
+          <div class="output-script" id="output-script">
+            <div class="output-meta">
+              <div>
+                <div class="output-topic" id="out-topic"></div>
+                <div class="output-angle-badge" id="out-angle"></div>
+              </div>
+            </div>
+            <div class="script-body" id="out-body"></div>
+            <div class="output-actions">
+              <button class="action-btn primary" onclick="saveToLibrary()">Save to library</button>
+              <button class="action-btn" onclick="copyScript()">Copy</button>
+              <button class="action-btn" onclick="regenScript()">Regenerate</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── LIBRARY PAGE ── -->
+    <div class="page" id="page-library">
+      <div class="lib-wrap">
+        <div class="page-header">
+          <h2 class="page-title">Script <span>library</span></h2>
+          <button class="btn-primary" onclick="showPage('generate')">+ New script</button>
+        </div>
+        <div class="lib-filters" id="lib-filters">
+          <button class="filter-btn active" onclick="filterLibrary('all',this)">All</button>
+          <button class="filter-btn" onclick="filterLibrary('devaluation_or_upgrade',this)">Devaluation</button>
+          <button class="filter-btn" onclick="filterLibrary('hidden_gem',this)">Hidden gem</button>
+          <button class="filter-btn" onclick="filterLibrary('comparison',this)">Comparison</button>
+          <button class="filter-btn" onclick="filterLibrary('breaking_news',this)">Breaking news</button>
+          <button class="filter-btn" onclick="filterLibrary('miles_hack',this)">Miles hack</button>
+        </div>
+        <div class="scripts-grid" id="scripts-grid"></div>
+      </div>
+    </div>
+
+    <!-- ── PROFILE PAGE ── -->
+    <div class="page" id="page-profile">
+      <div class="lib-wrap">
+        <div class="page-header">
+          <h2 class="page-title">My <span>profile</span></h2>
+          <button class="btn-ghost" onclick="resetProfile()">Reset & redo onboarding</button>
+        </div>
+        <div id="profile-display" style="background:#fff; border:1px solid var(--border); border-radius:var(--radius); padding:28px 32px; max-width:580px;"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Script detail modal -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-sub" id="modal-sub"></div>
+    <div class="modal-script" id="modal-script"></div>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeModal()">Close</button>
+      <button class="btn-primary" onclick="copyModalScript()">Copy script</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Storage helpers ──
+const DB = {
+  get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set: (k, v) => localStorage.setItem(k, JSON.stringify(v)),
+  profile: () => DB.get('rss_profile'),
+  scripts: () => DB.get('rss_scripts') || [],
+  saveScript: (s) => { const all = DB.scripts(); all.unshift(s); DB.set('rss_scripts', all); }
+};
+
+// ── App state ──
+let currentStep = 0;
+let pendingProfile = {};
+let currentScript = null;
+let lastFormData = null;
+let currentMode = 'manual';
+
+// ── Init ──
+window.onload = () => {
+  const profile = DB.profile();
+  if (profile && profile.complete) {
+    document.getElementById('sidebar').style.display = 'flex';
+    showPage('generate');
+  } else {
+    document.getElementById('sidebar').style.display = 'none';
+    document.getElementById('page-onboard').classList.add('active');
+  }
+};
+
+// ── Navigation ──
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const nav = document.getElementById('nav-' + name);
+  if (nav) nav.classList.add('active');
+  if (name === 'library') renderLibrary('all');
+  if (name === 'profile') renderProfile();
+}
+
+// ── Onboarding ──
+function nextStep(n) {
+  document.getElementById('step-' + currentStep).style.display = 'none';
+  currentStep = n;
+  document.getElementById('step-' + n).style.display = 'block';
+  document.getElementById('step-' + n).classList.add('fade-up');
+  updateDots();
+}
+
+function updateDots() {
+  for (let i = 0; i <= 3; i++) {
+    const d = document.getElementById('dot-' + i);
+    d.className = 'step-dot';
+    if (i < currentStep) d.classList.add('done');
+    if (i === currentStep) d.classList.add('active');
+  }
+}
+
+function saveScripts() {
+  const s1 = document.getElementById('sample1').value.trim();
+  const s2 = document.getElementById('sample2').value.trim();
+  const s3 = document.getElementById('sample3').value.trim();
+  const filled = [s1, s2, s3].filter(Boolean);
+  if (filled.length > 0) pendingProfile.samples = filled;
+  nextStep(2);
+}
+
+function skipScripts() {
+  pendingProfile.samples = [];
+  document.getElementById('skip-notice').style.display = 'block';
+  nextStep(2);
+}
+
+function selectCard(el, group) {
+  document.querySelectorAll(`.p-card[data-group="${group}"]`).forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function savePersonality() {
+  const opener = document.querySelector('.p-card[data-group="opener"].selected');
+  const tone = document.querySelector('.p-card[data-group="tone"].selected');
+  const niche = document.querySelector('#niche-pills .pill.selected');
+  const cta = document.querySelector('#cta-pills .pill.selected');
+  pendingProfile.opener = opener ? opener.dataset.val : 'bold_statement';
+  pendingProfile.tone = tone ? tone.dataset.val : 'analytical_friend';
+  pendingProfile.niche = niche ? niche.dataset.val : 'credit_cards_miles';
+  pendingProfile.defaultCta = cta ? cta.dataset.val : 'comment_keyword';
+  pendingProfile.igHandle = document.getElementById('ig-handle').value || '@allthingscreditcard';
+  pendingProfile.ctaKeyword = document.getElementById('cta-keyword').value || '';
+  nextStep(3);
+}
+
+function completeOnboarding() {
+  pendingProfile.complete = true;
+  DB.set('rss_profile', pendingProfile);
+  document.getElementById('sidebar').style.display = 'flex';
+  document.getElementById('page-onboard').classList.remove('active');
+  showPage('generate');
+}
+
+// ── Pill helpers ──
+document.querySelectorAll('.pill-row').forEach(row => {
+  row.querySelectorAll('.pill').forEach(p => {
+    p.addEventListener('click', () => {
+      row.querySelectorAll('.pill').forEach(x => x.classList.remove('selected'));
+      p.classList.add('selected');
+    });
+  });
+});
+
+function selectAngle(el) {
+  document.querySelectorAll('#angle-grid .angle-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function selectUrlAngle(el) {
+  document.querySelectorAll('#url-angle-grid .angle-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function selectDur(el) {
+  document.querySelectorAll('.dur-btn:not(.dur-btn-url)').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function selectDurUrl(el) {
+  document.querySelectorAll('.dur-btn-url').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+// ── Mode switching ──
+function switchMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.mode-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + mode).classList.add('active');
+  document.getElementById('panel-' + mode).classList.add('active');
+}
+
+// ── Platform detection ──
+function detectPlatform(url) {
+  const badge = document.getElementById('url-badge');
+  const lower = url.toLowerCase();
+  if (!url.trim()) {
+    badge.className = 'url-platform-badge unknown';
+    badge.innerHTML = 'Paste a URL below';
+    return;
+  }
+  if (lower.includes('instagram.com') || lower.includes('instagr.am')) {
+    badge.className = 'url-platform-badge instagram';
+    badge.innerHTML = '📸 Instagram detected';
+  } else if (lower.includes('reddit.com') || lower.includes('redd.it')) {
+    badge.className = 'url-platform-badge reddit';
+    badge.innerHTML = '🔴 Reddit detected';
+  } else if (lower.includes('twitter.com') || lower.includes('x.com') || lower.includes('t.co')) {
+    badge.className = 'url-platform-badge twitter';
+    badge.innerHTML = '𝕏 X / Twitter detected';
+  } else {
+    badge.className = 'url-platform-badge unknown';
+    badge.innerHTML = 'Unknown platform';
+  }
+}
+
+function setUrlStatus(msg, type) {
+  const el = document.getElementById('url-status');
+  el.textContent = msg;
+  el.className = 'url-status visible ' + (type || '');
+  if (!msg) el.classList.remove('visible');
+}
+
+// ── Build style fingerprint ──
+function buildStyleBlock(profile) {
+  if (!profile?.samples?.length) return '';
+  return `STYLE FINGERPRINT — learn and replicate this writer's exact voice:\n\n` +
+    profile.samples.map((s,i) => `Script ${String.fromCharCode(65+i)}:\n${s}`).join('\n\n');
+}
+
+function buildSystemPrompt(profile) {
+  const TONE_MAP = {
+    analytical_friend: 'Analytical and confident but conversational — like a knowledgeable friend explaining over coffee.',
+    straight_shooter: 'No softening, no hedging. Direct recommendation, move on.',
+    educator: 'Teach the concept clearly first, then give the actionable angle.',
+    storyteller: 'Frame as a narrative. Make the viewer see themselves in the situation.'
+  };
+  const OPENER_MAP = {
+    bold_statement: 'Open with a bold, slightly counterintuitive statement — no warm-up, no greeting.',
+    question: 'Open with a provocative question that challenges the viewer\'s assumption.',
+    news_lead: 'Open with the change or update as a news lead — anchored to a specific date or decision.',
+    number_first: 'Open by hitting the viewer with the most striking number or percentage immediately.'
+  };
+  return {
+    tone: TONE_MAP[profile?.tone] || TONE_MAP.analytical_friend,
+    opener: OPENER_MAP[profile?.opener] || OPENER_MAP.bold_statement
+  };
+}
+
+function buildCtaLine(ctaKw, profile) {
+  const kw = ctaKw || profile?.ctaKeyword || '';
+  if (kw) return `End by asking viewers to comment "${kw}" and you'll send the link. Casual and direct.`;
+  if (profile?.defaultCta === 'follow_cta') return `End with a simple non-pushy follow CTA.`;
+  if (profile?.defaultCta === 'link_bio') return `End by briefly directing viewers to the link in bio.`;
+  return `End with a simple non-pushy follow CTA.`;
+}
+
+// ── Show output ──
+function showOutput(scriptText, topic, angle) {
+  currentScript = { topic, angle, script: scriptText, ts: Date.now(), source: currentMode };
+  document.getElementById('typing-state').style.display = 'none';
+  document.getElementById('out-topic').textContent = topic;
+  document.getElementById('out-angle').textContent = (angle||'').replace(/_/g,' ') || 'auto';
+  document.getElementById('out-body').textContent = scriptText;
+  document.getElementById('output-script').classList.add('visible');
+  document.getElementById('output-sub').textContent = 'Script ready';
+}
+
+function showGenerating() {
+  document.getElementById('output-empty').style.display = 'none';
+  document.getElementById('output-script').classList.remove('visible');
+  document.getElementById('typing-state').style.display = 'block';
+  document.getElementById('output-sub').textContent = 'Writing in your voice…';
+}
+
+function showOutputError() {
+  document.getElementById('typing-state').style.display = 'none';
+  document.getElementById('output-empty').style.display = 'flex';
+  document.getElementById('output-sub').textContent = 'Error — try again';
+}
+
+// ── Manual generate ──
+async function generateScript() {
+  const topic = document.getElementById('gen-topic').value.trim();
+  if (!topic) { showToast('Please enter a topic first'); return; }
+
+  const profile = DB.profile();
+  const card = document.getElementById('gen-card').value.trim();
+  const angle = document.querySelector('#angle-grid .angle-card.selected')?.dataset.val || 'devaluation_or_upgrade';
+  const data = document.getElementById('gen-data').value.trim();
+  const rec = document.getElementById('gen-rec').value.trim();
+  const dur = document.querySelector('.dur-btn:not(.dur-btn-url).selected')?.dataset.val || '30-45s';
+  const ctaKw = document.getElementById('gen-cta-kw').value.trim();
+  lastFormData = { topic, card, angle, data, rec, dur, ctaKw };
+
+  const samplesBlock = buildStyleBlock(profile);
+  const { tone, opener } = buildSystemPrompt(profile);
+  const cta = buildCtaLine(ctaKw, profile);
+
+  const ANGLE_MAP = {
+    devaluation_or_upgrade: 'Devaluation or upgrade? (evaluate fairly, give a verdict)',
+    hidden_gem: 'Hidden gem / underrated card (reveal the surprise value)',
+    comparison: 'Card comparison (name specific competitors, give clear winner)',
+    how_to_maximise: 'How to maximise this card (practical value extraction)',
+    breaking_news: 'Breaking news / program change (clear before/after, actionable advice)',
+    miles_hack: 'Miles or points hack (specific transfer partners, ratios, real value)'
+  };
+
+  const prompt = `You are a script writer for Indian credit card and personal finance Instagram Reels. Write a camera-ready reel script.
+
+${samplesBlock}
+
+TASK: Write a reel script about the following.
+
+TOPIC: ${topic}${card ? '\nCARD/PROGRAM: ' + card : ''}
+ANGLE: ${ANGLE_MAP[angle]}
+${data ? 'KEY DATA POINTS:\n' + data : ''}
+${rec ? 'RECOMMENDED CONCLUSION: ' + rec : ''}
+DURATION TARGET: ${dur} spoken at natural pace
+
+OPENER STYLE: ${opener}
+TONE: ${tone}
+CTA: ${cta}
+
+STRICT RULES:
+- Output only the spoken words in plain paragraphs
+- No section headers like [HOOK] or [CTA]
+- No on-screen text notes or footnotes
+- No Hindi — English only
+- Use specific numbers, rupee amounts (₹), percentages throughout
+- Name competing cards directly — never say "another card"
+- Acknowledge the catch or negative BEFORE the positive — builds credibility
+- Natural spoken transitions: But, Now, Even if, So, However — not formal
+- No "Hey guys", no filler openers, no sign-off like "bye"`;
+
+  const btn = document.getElementById('gen-btn');
+  btn.innerHTML = '<span class="spinner"></span>Writing…';
+  btn.disabled = true;
+  showGenerating();
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1000, messages: [{ role: 'user', content: prompt }] })
+    });
+    const d = await res.json();
+    const scriptText = d.content?.find(b => b.type === 'text')?.text || 'Could not generate. Try again.';
+    showOutput(scriptText, topic, angle);
+  } catch(e) {
+    showOutputError();
+    showToast('Generation failed. Check your connection.');
+  }
+
+  btn.innerHTML = 'Generate script';
+  btn.disabled = false;
+}
+
+// ── URL generate ──
+async function generateFromUrl() {
+  const url = document.getElementById('url-input').value.trim();
+  if (!url) { showToast('Please paste a URL first'); return; }
+
+  const profile = DB.profile();
+  const angleEl = document.querySelector('#url-angle-grid .angle-card.selected');
+  const angle = angleEl?.dataset.val || '';
+  const dur = document.querySelector('.dur-btn-url.selected')?.dataset.val || '30-45s';
+  const extra = document.getElementById('url-extra').value.trim();
+  const ctaKw = document.getElementById('url-cta-kw').value.trim();
+
+  const samplesBlock = buildStyleBlock(profile);
+  const { tone, opener } = buildSystemPrompt(profile);
+  const cta = buildCtaLine(ctaKw, profile);
+
+  const lower = url.toLowerCase();
+  let platform = 'web page';
+  if (lower.includes('instagram.com')) platform = 'Instagram Reel or post';
+  else if (lower.includes('reddit.com') || lower.includes('redd.it')) platform = 'Reddit post or thread';
+  else if (lower.includes('twitter.com') || lower.includes('x.com')) platform = 'X / Twitter post or thread';
+
+  const btn = document.getElementById('url-gen-btn');
+  btn.innerHTML = '<span class="spinner"></span>Fetching & writing…';
+  btn.disabled = true;
+  setUrlStatus('Fetching content from URL…', 'loading');
+  showGenerating();
+
+  const prompt = `You are a script writer for Indian credit card and personal finance Instagram Reels.
+
+${samplesBlock}
+
+TASK: The user has shared a URL from a ${platform}. The URL is: ${url}
+
+Since you cannot browse the web, do the following:
+1. If this appears to be a financial news/credit card URL, use your knowledge about that topic and domain to infer the likely content and claims from the URL slug, domain, and any recognisable terms.
+2. Extract the core topic, key claims, and any data points you can infer.
+3. Write a full Instagram Reel script based on the topic from this URL, in the user's voice.
+
+${angle ? 'ANGLE: ' + angle.replace(/_/g,' ') : 'ANGLE: Auto-detect the best angle from the content.'}
+${extra ? 'ADDITIONAL FOCUS: ' + extra : ''}
+DURATION TARGET: ${dur} spoken at natural pace
+
+OPENER STYLE: ${opener}
+TONE: ${tone}
+CTA: ${cta}
+
+If you cannot infer the topic from the URL, write a note at the very start (one line only, in brackets) saying what you assumed, then proceed with the script.
+
+STRICT RULES:
+- Output the spoken words in plain paragraphs
+- No section headers like [HOOK] or [CTA]
+- No on-screen text notes or footnotes
+- No Hindi — English only
+- Use specific numbers, rupee amounts (₹), percentages
+- Name cards and programs directly
+- Acknowledge the catch before the positive
+- Natural spoken transitions
+- No "Hey guys", no filler openers`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1200,
+        tools: [{ type: 'web_search_20250305', name: 'web_search' }],
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const d = await res.json();
+    const scriptText = d.content?.find(b => b.type === 'text')?.text || 'Could not generate. Try again.';
+    const topicGuess = url.split('/').filter(Boolean).slice(-2).join(' → ').replace(/-/g,' ') || url;
+    setUrlStatus('Script generated from ' + platform, 'success');
+    showOutput(scriptText, topicGuess, angle || 'auto-detected');
+  } catch(e) {
+    showOutputError();
+    setUrlStatus('Failed to generate. Check your URL and connection.', 'error');
+    showToast('Generation failed.');
+  }
+
+  btn.innerHTML = 'Generate from URL';
+  btn.disabled = false;
+}
+
+async function regenScript() {
+  if (currentMode === 'url') { generateFromUrl(); return; }
+  if (!lastFormData) return;
+  document.getElementById('gen-topic').value = lastFormData.topic;
+  document.getElementById('gen-card').value = lastFormData.card;
+  document.getElementById('gen-data').value = lastFormData.data;
+  document.getElementById('gen-rec').value = lastFormData.rec;
+  generateScript();
+}
+
+function saveToLibrary() {
+  if (!currentScript) return;
+  DB.saveScript(currentScript);
+  showToast('Saved to library ✓');
+}
+
+function copyScript() {
+  navigator.clipboard.writeText(document.getElementById('out-body').textContent)
+    .then(() => showToast('Copied to clipboard ✓'));
+}
+
+function clearForm() {
+  ['gen-topic','gen-card','gen-data','gen-rec','gen-cta-kw'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('output-empty').style.display = 'flex';
+  document.getElementById('output-script').classList.remove('visible');
+  document.getElementById('output-sub').textContent = 'Your script will appear here';
+  currentScript = null;
+}
+
+function clearUrlForm() {
+  ['url-input','url-extra','url-cta-kw'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('url-badge').className = 'url-platform-badge unknown';
+  document.getElementById('url-badge').innerHTML = 'Paste a URL below';
+  setUrlStatus('', '');
+  document.getElementById('output-empty').style.display = 'flex';
+  document.getElementById('output-script').classList.remove('visible');
+  document.getElementById('output-sub').textContent = 'Your script will appear here';
+  currentScript = null;
+}
+
+// ── Library ──
+function renderLibrary(filter) {
+  const grid = document.getElementById('scripts-grid');
+  const all = DB.scripts();
+  const filtered = filter === 'all' ? all : all.filter(s => s.angle === filter);
+
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="empty-lib"><div class="empty-lib-title">No scripts yet</div><p style="font-size:14px;color:var(--ink-3);margin-top:8px;">Generate your first script and save it here.</p></div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map((s, i) => `
+    <div class="script-card" onclick="openModal(${DB.scripts().indexOf(s)})">
+      <div class="card-top">
+        <div class="card-topic">${s.topic}</div>
+        <span class="card-badge">${(s.angle||'').replace(/_/g,' ') || 'auto'}</span>
+      </div>
+      <div class="card-preview">${(s.script||'').slice(0,180).trim()}…</div>
+      <div class="card-meta">
+        ${s.source === 'url' ? '<span>🔗 From URL</span>' : ''}
+        <span>⏱ ${s.dur || '–'}</span>
+        <span>${new Date(s.ts).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'})}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterLibrary(val, el) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderLibrary(val);
+}
+
+function openModal(idx) {
+  const s = DB.scripts()[idx];
+  if (!s) return;
+  document.getElementById('modal-title').textContent = s.topic;
+  document.getElementById('modal-sub').textContent = `${(s.angle||'').replace(/_/g,' ')||'auto'} · ${new Date(s.ts).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}`;
+  document.getElementById('modal-script').textContent = s.script;
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+
+function copyModalScript() {
+  navigator.clipboard.writeText(document.getElementById('modal-script').textContent)
+    .then(() => showToast('Copied ✓'));
+}
+
+// ── Profile ──
+function renderProfile() {
+  const p = DB.profile();
+  if (!p) { document.getElementById('profile-display').innerHTML = '<p style="color:var(--ink-3);">No profile found.</p>'; return; }
+  const sampleCount = p.samples?.length || 0;
+  document.getElementById('profile-display').innerHTML = `
+    <div style="display:grid;gap:16px;">
+      <div><div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);margin-bottom:4px;">Handle</div><div style="font-size:15px;">${p.igHandle||'–'}</div></div>
+      <div><div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);margin-bottom:4px;">Niche</div><div style="font-size:15px;">${(p.niche||'–').replace(/_/g,' ')}</div></div>
+      <div><div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);margin-bottom:4px;">Opener style</div><div style="font-size:15px;">${(p.opener||'–').replace(/_/g,' ')}</div></div>
+      <div><div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);margin-bottom:4px;">Tone</div><div style="font-size:15px;">${(p.tone||'–').replace(/_/g,' ')}</div></div>
+      <div><div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);margin-bottom:4px;">Default CTA</div><div style="font-size:15px;">${(p.defaultCta||'–').replace(/_/g,' ')}${p.ctaKeyword ? ' → "'+p.ctaKeyword+'"' : ''}</div></div>
+      <div>
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);margin-bottom:4px;">Sample scripts</div>
+        <div style="font-size:15px;">${sampleCount} saved ${sampleCount === 0 ? '— <span style="color:var(--accent);font-size:13px;">Add samples below to improve style matching</span>' : ''}</div>
+        ${sampleCount === 0 ? `
+        <div style="margin-top:12px;">
+          <div style="font-size:13px;color:var(--ink-3);margin-bottom:8px;">Paste a sample script to improve AI output:</div>
+          <textarea class="script-input" id="add-sample-1" rows="4" placeholder="Paste a script you've filmed…" style="margin-bottom:8px;"></textarea>
+          <button class="btn-primary" style="font-size:13px;padding:9px 20px;" onclick="addSampleFromProfile()">Save sample</button>
+        </div>` : `
+        <div style="margin-top:12px;">
+          ${p.samples.map((s,i)=>`<div style="background:var(--surface-2);border-radius:var(--radius-sm);padding:10px 14px;font-size:12px;color:var(--ink-3);margin-bottom:8px;line-height:1.6;">${s.slice(0,120)}…</div>`).join('')}
+        </div>`}
+      </div>
+    </div>
+  `;
+}
+
+function addSampleFromProfile() {
+  const s = document.getElementById('add-sample-1')?.value.trim();
+  if (!s) { showToast('Please paste a script first'); return; }
+  const p = DB.profile();
+  if (!p) return;
+  p.samples = p.samples || [];
+  p.samples.push(s);
+  DB.set('rss_profile', p);
+  showToast('Sample saved ✓');
+  renderProfile();
+}
+
+function resetProfile() {
+  if (!confirm('This will erase your profile and sample scripts. Your library stays. Continue?')) return;
+  localStorage.removeItem('rss_profile');
+  pendingProfile = {};
+  currentStep = 0;
+  document.getElementById('sidebar').style.display = 'none';
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-onboard').classList.add('active');
+  for(let i=0;i<=3;i++) document.getElementById('step-'+i).style.display = 'none';
+  document.getElementById('step-0').style.display = 'block';
+  updateDots();
+}
+
+// ── Toast ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+</script>
+</body>
+</html>
